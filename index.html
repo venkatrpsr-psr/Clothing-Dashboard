@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advacned To-Do List</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+      
+        :root {
+            --bg-body: #0f172a;
+            --bg-sidebar: #1e293b;
+            --accent: #6deba6;
+            --accent-glow: rgba(40, 40, 39, 0.5);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --card-bg: #1e293b;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+      
+        body { 
+            font-family: 'Inter', sans-serif; 
+            display: flex; 
+            margin: 0;
+            height: 100vh;
+            background: var(--bg-body); 
+            color: var(--text-primary);
+        }
+        
+        #sidebar { 
+            width: 300px; 
+            background: var(--bg-sidebar); 
+            padding: 2rem; 
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 10px 0 15px rgba(0,0,0,0.1);
+        }
+
+        h3 { 
+            font-size: 1.1rem; 
+            margin-bottom: 1.5rem; 
+            letter-spacing: 0.5px; 
+            color: var(--accent); 
+        }
+
+       
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            margin-bottom: 12px; 
+            box-sizing: border-box; 
+            background: var(--bg-body);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: white;
+            transition: border 0.3s;
+        }
+
+        input:focus { border-color: var(--accent); outline: none; }
+
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        button#addBtn { 
+            width: 100%; 
+            padding: 12px; 
+            background: var(--accent); 
+            color: white; 
+            border: none; 
+            border-radius: 8px;
+            cursor: pointer; 
+            font-weight: 600;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        button#addBtn:hover 
+        { 
+            background: rgb(34, 142, 24); 
+            transform: translateY(-1px); 
+        }
+        
+        hr { 
+            border: 0; 
+            border-top: 1px solid var(--border); 
+            margin: 20px 0; 
+        }
+
+     
+        #calContainer { 
+            margin-top: auto; 
+            padding-top: 20px; 
+        
+        }
+
+        #monthYear { 
+            color: var(--text-secondary); 
+            text-transform: uppercase; 
+            font-size: 0.75rem; 
+            letter-spacing: 1px; 
+        }
+        
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(7, 1fr); 
+            gap: 4px; 
+            margin-top: 10px;
+        }
+
+        .day { 
+            padding: 8px 0; 
+            background: rgba(255,255,255,0.03); 
+            text-align: center; 
+            border-radius: 4px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .day:hover {
+            background: rgba(59, 130, 246, 0.2);
+        }
+
+        .today { 
+            border: 1px solid var(--accent);
+        }
+
+        .selected-day {
+            background: var(--accent) !important; 
+            color: white !important; 
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+       
+        #main { 
+            flex: 1; 
+            padding: 3rem;
+            overflow-y: auto;
+        }
+
+        #clock { 
+            font-size: 1.5rem; 
+            margin-bottom: 2rem; 
+            font-weight: 300;
+            color: var(--text-secondary);
+        }
+
+        
+        .task-card { 
+            background: var(--card-bg); 
+            padding: 1.25rem; 
+            margin-bottom: 1rem; 
+            border-radius: 12px; 
+            display: flex; 
+            justify-content: space-between;
+            align-items: center; 
+            border: 1px solid var(--border);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .task-card:hover { 
+            transform: scale(1.01); 
+            border-color: var(--accent); 
+        }
+
+        .text { 
+            font-size: 1.05rem; 
+            font-weight: 500; 
+        }
+
+        small { 
+            color: var(--text-secondary); 
+            margin-top: 4px; 
+            display: block; 
+        }
+
+        .completed { 
+            text-decoration: line-through; 
+            color: var(--text-secondary); 
+            opacity: 0.5;
+        }
+
+      
+        .actions button { 
+            margin-left: 8px; 
+            padding: 6px 12px; 
+            cursor: pointer; 
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg-body);
+            color: var(--text-primary);
+            font-size: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .actions button:hover { 
+            background: var(--border); 
+        }
+
+        .actions button:nth-child(1):hover { 
+            color: var(--success); 
+            border-color: var(--success); 
+        }
+
+        .actions button:nth-child(2):hover { 
+            color: var(--accent); 
+            border-color: var(--accent); 
+        }
+
+        .actions button:nth-child(3):hover { 
+            color: var(--danger); 
+            border-color: var(--danger); 
+        }
+        
+    </style>
+</head>
+<body>
+
+<div id="sidebar">
+    <h3>TO-DO LIST</h3>
+    <input type="text" id="taskInput" placeholder="Enter task...">
+    <input type="time" id="taskTime" step="60" lang="en-GB">
+    <button id="addBtn" onclick="addTask()">Add Task</button>
+
+    <hr>
+    <input type="text" id="searchBar" placeholder="Search Tasks..." onkeyup="filterTasks()">
+
+    <div id="calContainer">
+        <b id="monthYear"></b>
+        <div class="grid" id="calendarGrid"></div>
+    </div>
+</div>
+
+<div id="main">
+    <h2 id="clock">00:00:00</h2>
+    <div id="taskList"></div>
+</div>
+
+<script>
+    let selectedDateStr = "";
+
+    function updateData() {
+        const now = new Date();
+     
+        document.getElementById('clock').innerText = now.toLocaleTimeString('en-GB', { hour12: false }) + " - Task List";
+        
+        const grid = document.getElementById('calendarGrid');
+        const monthLabel = document.getElementById('monthYear');
+        
+        if(grid.children.length === 0) {
+            const currentMonthName = now.toLocaleString('default', { month: 'long' });
+            monthLabel.innerText = currentMonthName;
+            
+            const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+            
+            for(let i=1; i<=daysInMonth; i++) {
+                const d = document.createElement('div');
+                d.className = 'day';
+                if(i === now.getDate()) d.classList.add('today');
+                
+                if(i === now.getDate() && selectedDateStr === "") {
+                    d.classList.add('selected-day');
+                    selectedDateStr = `${i} ${currentMonthName}`;
+                }
+
+                d.innerText = i;
+                
+                d.onclick = () => {
+                    document.querySelectorAll('.day').forEach(el => el.classList.remove('selected-day'));
+                    d.classList.add('selected-day');
+                    selectedDateStr = `${i} ${currentMonthName}`;
+                };
+                
+                grid.appendChild(d);
+            }
+        }
+    }
+
+    function addTask() {
+        const input = document.getElementById('taskInput');
+        const timeInput = document.getElementById('taskTime');
+        
+        if(!input.value) return;
+
+        const id = Date.now();
+        
+        let displayTime;
+        if (timeInput.value) {
+           
+            displayTime = timeInput.value; 
+        } else {
+            const now = new Date();
+           
+            displayTime = now.toLocaleTimeString('en-GB', {hour: '2-digit', minute:'2-digit', hour12: false});
+        }
+        
+        const html = `
+            <div class="task-card" id="${id}">
+                <div>
+                    <span class="text" id="t-${id}">${input.value}</span><br>
+                    <small>Scheduled: ${selectedDateStr} @ ${displayTime}</small>
+                </div>
+                <div class="actions">
+                    <button onclick="markDone(${id})">Done</button>
+                    <button onclick="editTask(${id})">Edit</button>
+                    <button onclick="deleteTask(${id})">Delete</button>
+                </div>
+            </div>`;
+            
+        document.getElementById('taskList').insertAdjacentHTML('afterbegin', html);
+        
+        input.value = "";
+        timeInput.value = "";
+    }
+
+    function markDone(id) {
+        document.getElementById('t-'+id).classList.toggle('completed');
+    }
+
+    function deleteTask(id) {
+        document.getElementById(id).remove();
+    }
+
+    function editTask(id) {
+        const span = document.getElementById('t-'+id);
+        const newVal = prompt("Update objective:", span.innerText);
+        if(newVal) span.innerText = newVal;
+    }
+
+    function filterTasks() {
+        const val = document.getElementById('searchBar').value.toLowerCase();
+        const cards = document.getElementsByClassName('task-card');
+        for(let card of cards) {
+            const text = card.querySelector('.text').innerText.toLowerCase();
+            card.style.display = text.includes(val) ? "flex" : "none";
+        }
+    }
+
+    setInterval(updateData, 1000);
+    updateData();
+</script>
+
+</body>
+</html>
